@@ -11,11 +11,11 @@
 - **D** — имитация Монте-Карло по прибыли (в браузере).
 
 ## Структура
-index.html
-css/style.css
-js/data.js — 48 точек + коэффициенты регрессии
-js/app.js — расчёты, графики Chart.js, калькуляторы
-README.md
+- index.html;
+- css/style.css;
+- js/data.js — 48 точек + коэффициенты регрессии;
+- js/app.js — расчёты, графики Chart.js, калькуляторы;
+- README.md;
 
 ## Локальный запуск
 Открыть `index.html` в браузере (или `python -m http.server` и перейти на `http://localhost:8000`).
