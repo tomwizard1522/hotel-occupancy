@@ -10,19 +10,55 @@ const corr = (x, y) => {
 };
 const fmt = (v, d = 2) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-// ---------- Вкладки ----------
-document.querySelectorAll('.tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
-  });
+// ---------- Тёмная тема ----------
+const themeBtn = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙'; }
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
 });
 
-// ---------- Метод A ----------
-const Y = DATA.map(d => d.y), X1 = DATA.map(d => d.x1), X2 = DATA.map(d => d.x2);
+// ---------- Вкладки + hash-навигация ----------
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+}
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    showTab(btn.dataset.tab);
+    history.replaceState(null, '', '#' + btn.dataset.tab);
+  });
+});
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (id && document.getElementById(id)) showTab(id);
+});
+if (location.hash) { const id = location.hash.slice(1); if (document.getElementById(id)) showTab(id); }
 
+// ---------- Данные ----------
+const Y = DATA.map(d => d.y), X1 = DATA.map(d => d.x1), X2 = DATA.map(d => d.x2);
+const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+
+function renderDataTable() {
+  const el = document.getElementById('dataTable');
+  let rows = '<tr><th>№</th><th>Месяц</th><th>Год</th><th>Y, %</th><th>X1, руб.</th><th>X2, °C</th><th>Сезон</th><th>Выручка, ₽</th><th>Расходы, ₽</th><th>Прибыль, ₽</th></tr>';
+  DATA.forEach((d, i) => {
+    const rev = d.y / 100 * ECON.rooms * ECON.days * d.x1;
+    const cost = ECON.fix + ECON.var * d.y / 100 * ECON.rooms * ECON.days;
+    const profit = rev - cost;
+    rows += `<tr><td>${i + 1}</td><td>${MONTHS[i % 12]}</td><td>${2022 + Math.floor(i / 12)}</td>
+      <td>${fmt(d.y, 1)}</td><td>${fmt(d.x1, 0)}</td><td>${fmt(d.x2, 1)}</td><td>${d.season}</td>
+      <td>${fmt(rev, 0)}</td><td>${fmt(cost, 0)}</td><td>${fmt(profit, 0)}</td></tr>`;
+  });
+  el.innerHTML = rows;
+}
+renderDataTable();
+
+// ---------- Метод A ----------
 function statTable(el, arr, name) {
   const m = mean(arr), s = std(arr);
   const rows = [
@@ -41,10 +77,7 @@ DATA.forEach(d => seasons[d.season].push(d.y));
 const seasonMeans = [1, 2, 3, 4].map(s => mean(seasons[s]));
 new Chart(document.getElementById('chartSeason'), {
   type: 'bar',
-  data: {
-    labels: ['Зима', 'Весна', 'Лето', 'Осень'],
-    datasets: [{ label: 'Средняя загрузка, %', data: seasonMeans, backgroundColor: '#2e5aa8' }]
-  },
+  data: { labels: ['Зима', 'Весна', 'Лето', 'Осень'], datasets: [{ label: 'Средняя загрузка, %', data: seasonMeans, backgroundColor: '#2e5aa8' }] },
   options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
 });
 
@@ -124,9 +157,20 @@ new Chart(document.getElementById('regChartX1'), {
   options: { responsive: true, scales: { x: { title: { display: true, text: 'Цена, руб.' } }, y: { title: { display: true, text: 'Загрузка, %' } } } }
 });
 
+const predY = X1.map(v => REG.yx1.a + REG.yx1.b * v);
+new Chart(document.getElementById('factVsPred'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'Наблюдения', data: Y.map((v, i) => ({ x: v, y: predY[i] })), backgroundColor: '#2e5aa8' },
+      { label: 'Идеальная линия', data: [{ x: 40, y: 40 }, { x: 80, y: 80 }], type: 'line', borderColor: '#7a869e', borderDash: [6, 4], pointRadius: 0, fill: false }
+    ]
+  },
+  options: { responsive: true, scales: { x: { title: { display: true, text: 'Фактическая загрузка, %' } }, y: { title: { display: true, text: 'Прогноз, %' } } } }
+});
+
 // ---------- Модель 2 ----------
 let profitLoadChart = null;
-
 function getM2Params() {
   return {
     p: +document.getElementById('m2price').value,
@@ -137,7 +181,6 @@ function getM2Params() {
     v: +document.getElementById('m2var').value
   };
 }
-
 function updateModel2() {
   const { p, l, rooms, days, fix, v } = getM2Params();
   const rev = p * l / 100 * rooms * days;
@@ -155,42 +198,60 @@ function updateModel2() {
   const profitByLoad = loadRange.map(load =>
     p * load / 100 * rooms * days - (fix + v * load / 100 * rooms * days)
   );
-
   document.getElementById('profitLoadTitle').textContent =
     `Прибыль в зависимости от загрузки (цена ${fmt(p, 0)} руб.)`;
+
+  const marker = { x: l, y: profit };
+  const yMin = Math.min(...profitByLoad) - 50000;
+  const yMax = Math.max(...profitByLoad) + 50000;
 
   if (profitLoadChart) {
     profitLoadChart.data.labels = loadRange;
     profitLoadChart.data.datasets[0].data = profitByLoad;
+    profitLoadChart.data.datasets[1].data = [marker];
+    profitLoadChart.data.datasets[2].data = [{ x: be, y: yMin }, { x: be, y: yMax }];
     profitLoadChart.update();
   } else {
     profitLoadChart = new Chart(document.getElementById('chartProfitLoad'), {
       type: 'line',
       data: {
         labels: loadRange,
-        datasets: [{
-          label: 'Прибыль, руб.',
-          data: profitByLoad,
-          borderColor: '#1f3a68',
-          backgroundColor: 'rgba(31,58,104,.1)',
-          fill: true,
-          tension: .2
-        }]
+        datasets: [
+          { label: 'Прибыль, руб.', data: profitByLoad, borderColor: '#1f3a68', backgroundColor: 'rgba(31,58,104,.1)', fill: true, tension: .2 },
+          { label: 'Текущая точка', data: [marker], type: 'scatter', backgroundColor: '#c0392b', pointRadius: 6, pointHoverRadius: 8 },
+          { label: 'Точка безубыточности', data: [{ x: be, y: yMin }, { x: be, y: yMax }], type: 'line', borderColor: '#27ae60', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
+        ]
       },
       options: {
         responsive: true,
         scales: {
-          x: { title: { display: true, text: 'Загрузка, %' } },
+          x: { title: { display: true, text: 'Загрузка, %' }, type: 'linear', min: 30, max: 80 },
           y: { title: { display: true, text: 'Прибыль, руб.' } }
         }
       }
     });
   }
+  renderScenarios();
+}
+
+// Сценарии «что если»
+function renderScenarios() {
+  const { rooms, days, fix, v } = getM2Params();
+  const prices = [4500, 5000, 5200, 5500, 6000];
+  let rows = '<tr><th>Цена, руб.</th><th>Прогноз загрузки (Модель 1), %</th><th>Выручка, ₽</th><th>Прибыль, ₽</th></tr>';
+  prices.forEach(p => {
+    const load = REG.yx1.a + REG.yx1.b * p;
+    const rev = p * load / 100 * rooms * days;
+    const profit = rev - (fix + v * load / 100 * rooms * days);
+    rows += `<tr><td>${fmt(p, 0)}</td><td>${fmt(load, 1)}</td><td>${fmt(rev, 0)}</td><td>${fmt(profit, 0)}</td></tr>`;
+  });
+  document.getElementById('scenarioTable').innerHTML = rows;
 }
 
 ['m2price','m2load','m2rooms','m2days','m2fix','m2var'].forEach(id =>
   document.getElementById(id).addEventListener('input', updateModel2)
 );
+document.getElementById('runScenarios').addEventListener('click', renderScenarios);
 updateModel2();
 
 // ---------- Метод D ----------
@@ -200,7 +261,6 @@ function randn() {
   while (v === 0) v = Math.random();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
-
 let simChart = null;
 document.getElementById('simRun').addEventListener('click', () => {
   const price = +document.getElementById('simPrice').value;

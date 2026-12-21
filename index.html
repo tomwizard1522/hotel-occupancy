@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,29 +9,39 @@
 </head>
 <body>
 <header>
-  <h1>Анализ загрузки мини-гостиницы</h1>
-  <p class="sub">Статистический и имитационный анализ: 4 метода (A–D) + две модели</p>
+  <div class="header-top">
+    <div>
+      <h1>Анализ загрузки мини-гостиницы</h1>
+      <p class="sub">Статистический и имитационный анализ: 4 метода (A–D) + две модели</p>
+    </div>
+    <button id="themeToggle" title="Сменить тему">🌙</button>
+  </div>
 </header>
 
 <nav id="tabs">
   <button class="tab active" data-tab="home">Главная</button>
+  <button class="tab" data-tab="data">Данные</button>
   <button class="tab" data-tab="methodA">Метод A</button>
   <button class="tab" data-tab="methodB">Метод B</button>
-  <button class="tab" data-tab="model1">Модель 1 (регрессия)</button>
-  <button class="tab" data-tab="model2">Модель 2 (прибыль)</button>
-  <button class="tab" data-tab="methodD">Метод D (имитация)</button>
+  <button class="tab" data-tab="model1">Модель 1</button>
+  <button class="tab" data-tab="model2">Модель 2</button>
+  <button class="tab" data-tab="methodD">Метод D</button>
   <button class="tab" data-tab="conclusions">Выводы</button>
 </nav>
 
 <main>
+  <!-- ГЛАВНАЯ -->
   <section id="home" class="panel active">
     <h2>О проекте</h2>
     <p>Объект исследования — мини-гостиница на 20 номеров (Москва/Подмосковье), 48 помесячных наблюдений за 2022–2025 гг. Результативный показатель <b>Y</b> — коэффициент загрузки, %. Факторы: <b>X1</b> — средняя цена номера за ночь (руб.), <b>X2</b> — среднемесячная температура (°C).</p>
     <div class="cards">
-      <div class="card"><div class="big">58,67%</div><div>средняя загрузка</div></div>
-      <div class="card"><div class="big">5 115 ₽</div><div>средняя цена номера</div></div>
-      <div class="card"><div class="big">0,9505</div><div>r(Y, X1)</div></div>
-      <div class="card"><div class="big">R² = 0,9034</div><div>парная регрессия Y–X1</div></div>
+      <a class="card link" href="#methodA"><div class="big">58,67%</div><div>средняя загрузка</div></a>
+      <a class="card link" href="#methodA"><div class="big">5 115 ₽</div><div>средняя цена номера</div></a>
+      <a class="card link" href="#methodB"><div class="big">0,9505</div><div>r(Y, X1)</div></a>
+      <a class="card link" href="#model1"><div class="big">R² = 0,9034</div><div>парная регрессия Y–X1</div></a>
+      <a class="card link" href="#model1"><div class="big">R² = 0,9609</div><div>множественная регрессия</div></a>
+      <a class="card link" href="#model2"><div class="big">50,95%</div><div>точка безубыточности по загрузке</div></a>
+      <a class="card link" href="#methodD"><div class="big">21,7%</div><div>вероятность убытка (имитация)</div></a>
     </div>
     <h3>Четыре метода</h3>
     <ul>
@@ -47,6 +57,16 @@
     </ul>
   </section>
 
+  <!-- ДАННЫЕ -->
+  <section id="data" class="panel">
+    <h2>Исходные данные</h2>
+    <p>48 помесячных наблюдений (2022–2025). Выручка, расходы и прибыль рассчитаны по формулам: выручка = Y/100 × 20 × 30 × X1; расходы = 1 180 000 + 1 340 × Y/100 × 20 × 30; прибыль = выручка − расходы.</p>
+    <div class="table-wrap">
+      <table class="stat data-table" id="dataTable"></table>
+    </div>
+  </section>
+
+  <!-- МЕТОД A -->
   <section id="methodA" class="panel">
     <h2>Метод A — описательная статистика</h2>
     <div class="grid2">
@@ -59,6 +79,7 @@
     <canvas id="chartHistY"></canvas>
   </section>
 
+  <!-- МЕТОД B -->
   <section id="methodB" class="panel">
     <h2>Метод B — корреляционный анализ</h2>
     <h3>Матрица корреляции (Пирсон)</h3>
@@ -71,9 +92,13 @@
     </div>
   </section>
 
+  <!-- МОДЕЛЬ 1 -->
   <section id="model1" class="panel">
     <h2>Модель 1 — эконометрическая (регрессия)</h2>
+    <h3>Сравнение моделей</h3>
     <table class="stat" id="regTable"></table>
+    <p class="note">Из-за мультиколлинеарности X1 и X2 (r = 0,82) итоговой выбрана парная модель Y–X1; множественная приведена для сравнения.</p>
+
     <h3>Прогноз загрузки по цене</h3>
     <div class="calc">
       <label>Цена номера, руб.: <input type="number" id="priceInput" value="5200" step="50"></label>
@@ -84,10 +109,15 @@
       <label>Температура, °C: <input type="number" id="tempInput" value="15" step="1"></label>
       <div class="result">Прогноз загрузки: <b id="tempForecast">—</b> %</div>
     </div>
+
     <h3>Диаграмма Y–X1 с линией тренда</h3>
     <canvas id="regChartX1"></canvas>
+
+    <h3>Факт vs прогноз (парная модель Y–X1)</h3>
+    <canvas id="factVsPred"></canvas>
   </section>
 
+  <!-- МОДЕЛЬ 2 -->
   <section id="model2" class="panel">
     <h2>Модель 2 — экономическая (прибыль и безубыточность)</h2>
     <div class="calc">
@@ -106,14 +136,19 @@
     </div>
     <h3 id="profitLoadTitle">Прибыль в зависимости от загрузки</h3>
     <canvas id="chartProfitLoad"></canvas>
+
+    <h3>Сценарии «что если»: цена → загрузка (Модель 1) → прибыль (Модель 2)</h3>
+    <button class="btn" id="runScenarios">Рассчитать сценарии</button>
+    <table class="stat" id="scenarioTable"></table>
   </section>
 
+  <!-- МЕТОД D -->
   <section id="methodD" class="panel">
     <h2>Метод D — имитационное моделирование (Монте-Карло)</h2>
     <div class="calc">
       <label>Цена номера, руб.: <input type="number" id="simPrice" value="5200" step="50"></label>
       <label>Число итераций: <input type="number" id="simN" value="1000" step="500"></label>
-      <button id="simRun">Запустить имитацию</button>
+      <button id="simRun">Пересчитать</button>
     </div>
     <div class="cards">
       <div class="card"><div class="big" id="simMean">—</div><div>Средняя прибыль</div></div>
@@ -125,6 +160,7 @@
     <canvas id="simHist"></canvas>
   </section>
 
+  <!-- ВЫВОДЫ -->
   <section id="conclusions" class="panel">
     <h2>Выводы</h2>
     <ul>
