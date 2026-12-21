@@ -120,10 +120,18 @@ document.getElementById('corrSign').innerHTML =
   signRows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 
 function scatter(id, x, y, xl) {
+  // по X — загрузка (Y), по Y — фактор (как в Excel)
   new Chart(document.getElementById(id), {
     type: 'scatter',
-    data: { datasets: [{ label: 'Наблюдения', data: x.map((v, i) => ({ x: v, y: y[i] })), backgroundColor: '#2e5aa8' }] },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: xl } }, y: { title: { display: true, text: 'Загрузка, %' } } } }
+    data: { datasets: [{ label: 'Наблюдения', data: y.map((v, i) => ({ x: v, y: x[i] })), backgroundColor: '#2e5aa8' }] },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: 'Загрузка, %' } },
+        y: { title: { display: true, text: xl } }
+      }
+    }
   });
 }
 scatter('scatterYX1', X1, Y, 'Цена, руб.');
@@ -150,16 +158,23 @@ priceInput.addEventListener('input', updateForecasts);
 tempInput.addEventListener('input', updateForecasts);
 updateForecasts();
 
-const lineX1 = X1.map(v => ({ x: v, y: REG.yx1.a + REG.yx1.b * v }));
+// по X — загрузка (Y), по Y — цена (X1), как в Excel
+const lineX1 = X1.map(v => ({ x: REG.yx1.a + REG.yx1.b * v, y: v }));
 new Chart(document.getElementById('regChartX1'), {
   type: 'scatter',
   data: {
     datasets: [
-      { label: 'Наблюдения', data: X1.map((v, i) => ({ x: v, y: Y[i] })), backgroundColor: '#2e5aa8' },
+      { label: 'Наблюдения', data: Y.map((v, i) => ({ x: v, y: X1[i] })), backgroundColor: '#2e5aa8' },
       { label: 'Линия тренда', data: lineX1, type: 'line', borderColor: '#c0392b', borderWidth: 2, pointRadius: 0, fill: false }
     ]
   },
-  options: { responsive: true, scales: { x: { title: { display: true, text: 'Цена, руб.' } }, y: { title: { display: true, text: 'Загрузка, %' } } } }
+  options: {
+    responsive: true,
+    scales: {
+      x: { title: { display: true, text: 'Загрузка, %' } },
+      y: { title: { display: true, text: 'Цена, руб.' } }
+    }
+  }
 });
 
 const predY = X1.map(v => REG.yx1.a + REG.yx1.b * v);
@@ -171,7 +186,13 @@ new Chart(document.getElementById('factVsPred'), {
       { label: 'Идеальная линия', data: [{ x: 40, y: 40 }, { x: 80, y: 80 }], type: 'line', borderColor: '#7a869e', borderDash: [6, 4], pointRadius: 0, fill: false }
     ]
   },
-  options: { responsive: true, scales: { x: { title: { display: true, text: 'Фактическая загрузка, %' } }, y: { title: { display: true, text: 'Прогноз, %' } } } }
+  options: {
+    responsive: true,
+    scales: {
+      x: { title: { display: true, text: 'Фактическая загрузка, %' } },
+      y: { title: { display: true, text: 'Прогноз, %' } }
+    }
+  }
 });
 
 // ---------- Модель 2 ----------
