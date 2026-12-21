@@ -36,7 +36,6 @@ function statTable(el, arr, name) {
 statTable(document.getElementById('statY'), Y, 'Y, %');
 statTable(document.getElementById('statX1'), X1, 'X1, руб.');
 
-// Сезонность
 const seasons = { 1: [], 2: [], 3: [], 4: [] };
 DATA.forEach(d => seasons[d.season].push(d.y));
 const seasonMeans = [1, 2, 3, 4].map(s => mean(seasons[s]));
@@ -49,7 +48,6 @@ new Chart(document.getElementById('chartSeason'), {
   options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
 });
 
-// Гистограмма Y (Стерджес)
 function histData(arr, k) {
   const min = Math.min(...arr), max = Math.max(...arr);
   const h = (max - min) / k;
@@ -127,32 +125,72 @@ new Chart(document.getElementById('regChartX1'), {
 });
 
 // ---------- Модель 2 ----------
+let profitLoadChart = null;
+
+function getM2Params() {
+  return {
+    p: +document.getElementById('m2price').value,
+    l: +document.getElementById('m2load').value,
+    rooms: +document.getElementById('m2rooms').value,
+    days: +document.getElementById('m2days').value,
+    fix: +document.getElementById('m2fix').value,
+    v: +document.getElementById('m2var').value
+  };
+}
+
 function updateModel2() {
-  const p = +document.getElementById('m2price').value;
-  const l = +document.getElementById('m2load').value;
-  const rooms = +document.getElementById('m2rooms').value;
-  const days = +document.getElementById('m2days').value;
-  const fix = +document.getElementById('m2fix').value;
-  const v = +document.getElementById('m2var').value;
+  const { p, l, rooms, days, fix, v } = getM2Params();
   const rev = p * l / 100 * rooms * days;
   const cost = fix + v * l / 100 * rooms * days;
   const profit = rev - cost;
   const be = fix / ((p - v) * rooms * days) * 100;
+
   document.getElementById('m2rev').textContent = fmt(rev, 0) + ' ₽';
   document.getElementById('m2cost').textContent = fmt(cost, 0) + ' ₽';
   document.getElementById('m2profit').textContent = fmt(profit, 0) + ' ₽';
   document.getElementById('m2be').textContent = fmt(be, 1) + ' %';
-}
-['m2price','m2load','m2rooms','m2days','m2fix','m2var'].forEach(id => document.getElementById(id).addEventListener('input', updateModel2));
 
-const loadRange = [];
-for (let l = 30; l <= 80; l += 5) loadRange.push(l);
-const profitByLoad = loadRange.map(l => 5200 * l / 100 * 20 * 30 - (1180000 + 1340 * l / 100 * 20 * 30));
-new Chart(document.getElementById('chartProfitLoad'), {
-  type: 'line',
-  data: { labels: loadRange, datasets: [{ label: 'Прибыль, руб.', data: profitByLoad, borderColor: '#1f3a68', backgroundColor: 'rgba(31,58,104,.1)', fill: true, tension: .2 }] },
-  options: { responsive: true, scales: { x: { title: { display: true, text: 'Загрузка, %' } }, y: { title: { display: true, text: 'Прибыль, руб.' } } } }
-});
+  const loadRange = [];
+  for (let load = 30; load <= 80; load += 5) loadRange.push(load);
+  const profitByLoad = loadRange.map(load =>
+    p * load / 100 * rooms * days - (fix + v * load / 100 * rooms * days)
+  );
+
+  document.getElementById('profitLoadTitle').textContent =
+    `Прибыль в зависимости от загрузки (цена ${fmt(p, 0)} руб.)`;
+
+  if (profitLoadChart) {
+    profitLoadChart.data.labels = loadRange;
+    profitLoadChart.data.datasets[0].data = profitByLoad;
+    profitLoadChart.update();
+  } else {
+    profitLoadChart = new Chart(document.getElementById('chartProfitLoad'), {
+      type: 'line',
+      data: {
+        labels: loadRange,
+        datasets: [{
+          label: 'Прибыль, руб.',
+          data: profitByLoad,
+          borderColor: '#1f3a68',
+          backgroundColor: 'rgba(31,58,104,.1)',
+          fill: true,
+          tension: .2
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          x: { title: { display: true, text: 'Загрузка, %' } },
+          y: { title: { display: true, text: 'Прибыль, руб.' } }
+        }
+      }
+    });
+  }
+}
+
+['m2price','m2load','m2rooms','m2days','m2fix','m2var'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateModel2)
+);
 updateModel2();
 
 // ---------- Метод D ----------
