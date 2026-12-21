@@ -251,7 +251,6 @@ function renderScenarios() {
 ['m2price','m2load','m2rooms','m2days','m2fix','m2var'].forEach(id =>
   document.getElementById(id).addEventListener('input', updateModel2)
 );
-document.getElementById('runScenarios').addEventListener('click', renderScenarios);
 updateModel2();
 
 // ---------- Метод D ----------

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Анализ загрузки мини-гостиницы — 4 метода</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -30,7 +30,6 @@
 </nav>
 
 <main>
-  <!-- ГЛАВНАЯ -->
   <section id="home" class="panel active">
     <h2>О проекте</h2>
     <p>Объект исследования — мини-гостиница на 20 номеров (Москва/Подмосковье), 48 помесячных наблюдений за 2022–2025 гг. Результативный показатель <b>Y</b> — коэффициент загрузки, %. Факторы: <b>X1</b> — средняя цена номера за ночь (руб.), <b>X2</b> — среднемесячная температура (°C).</p>
@@ -57,7 +56,6 @@
     </ul>
   </section>
 
-  <!-- ДАННЫЕ -->
   <section id="data" class="panel">
     <h2>Исходные данные</h2>
     <p>48 помесячных наблюдений (2022–2025). Выручка, расходы и прибыль рассчитаны по формулам: выручка = Y/100 × 20 × 30 × X1; расходы = 1 180 000 + 1 340 × Y/100 × 20 × 30; прибыль = выручка − расходы.</p>
@@ -66,7 +64,6 @@
     </div>
   </section>
 
-  <!-- МЕТОД A -->
   <section id="methodA" class="panel">
     <h2>Метод A — описательная статистика</h2>
     <div class="grid2">
@@ -79,7 +76,6 @@
     <canvas id="chartHistY"></canvas>
   </section>
 
-  <!-- МЕТОД B -->
   <section id="methodB" class="panel">
     <h2>Метод B — корреляционный анализ</h2>
     <h3>Матрица корреляции (Пирсон)</h3>
@@ -92,7 +88,6 @@
     </div>
   </section>
 
-  <!-- МОДЕЛЬ 1 -->
   <section id="model1" class="panel">
     <h2>Модель 1 — эконометрическая (регрессия)</h2>
     <h3>Сравнение моделей</h3>
@@ -117,7 +112,6 @@
     <canvas id="factVsPred"></canvas>
   </section>
 
-  <!-- МОДЕЛЬ 2 -->
   <section id="model2" class="panel">
     <h2>Модель 2 — экономическая (прибыль и безубыточность)</h2>
     <div class="calc">
@@ -138,11 +132,9 @@
     <canvas id="chartProfitLoad"></canvas>
 
     <h3>Сценарии «что если»: цена → загрузка (Модель 1) → прибыль (Модель 2)</h3>
-    <button class="btn" id="runScenarios">Рассчитать сценарии</button>
     <table class="stat" id="scenarioTable"></table>
   </section>
 
-  <!-- МЕТОД D -->
   <section id="methodD" class="panel">
     <h2>Метод D — имитационное моделирование (Монте-Карло)</h2>
     <div class="calc">
@@ -160,7 +152,6 @@
     <canvas id="simHist"></canvas>
   </section>
 
-  <!-- ВЫВОДЫ -->
   <section id="conclusions" class="panel">
     <h2>Выводы</h2>
     <ul>
@@ -178,7 +169,7 @@
   Проект по дисциплине «Математические методы анализа данных» · Московский Политех · 2026<br>
   Автор: Смирнов Андрей Сергеевич, группа 241-326
 </footer>
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
