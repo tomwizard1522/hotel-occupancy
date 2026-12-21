@@ -18,4 +18,4 @@
 - README.md;
 
 ## Локальный запуск
-Открыть `index.html` в браузере (или `python -m http.server` и перейти на `http://localhost:8000`).
+Открыть `index.html` в браузере.
