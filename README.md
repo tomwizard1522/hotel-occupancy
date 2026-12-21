@@ -19,8 +19,3 @@
 
 ## Локальный запуск
 Открыть `index.html` в браузере (или `python -m http.server` и перейти на `http://localhost:8000`).
-
-## Публикация на GitHub Pages
-1. Создать репозиторий, залить файлы (ветка `main`).
-2. Settings → Pages → Source: `Deploy from a branch`, Branch: `main`, Folder: `/ (root)` → Save.
-3. Через 1–2 минуты сайт доступен по адресу `https://<username>.github.io/<repo>/`.
