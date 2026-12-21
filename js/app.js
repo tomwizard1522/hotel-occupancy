@@ -9,6 +9,7 @@ const corr = (x, y) => {
   return num / Math.sqrt(dx * dy);
 };
 const fmt = (v, d = 2) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // ---------- Тёмная тема ----------
 const themeBtn = document.getElementById('themeToggle');
@@ -138,8 +139,12 @@ document.getElementById('regTable').innerHTML = `
 const priceInput = document.getElementById('priceInput');
 const tempInput = document.getElementById('tempInput');
 function updateForecasts() {
-  document.getElementById('priceForecast').textContent = fmt(REG.yx1.a + REG.yx1.b * +priceInput.value, 1);
-  document.getElementById('tempForecast').textContent = fmt(REG.yx2.a + REG.yx2.b * +tempInput.value, 1);
+  const p = +priceInput.value;
+  const t = +tempInput.value;
+  document.getElementById('priceForecast').textContent =
+    fmt(clamp(REG.yx1.a + REG.yx1.b * p, 0, 100), 1);
+  document.getElementById('tempForecast').textContent =
+    fmt(clamp(REG.yx2.a + REG.yx2.b * t, 0, 100), 1);
 }
 priceInput.addEventListener('input', updateForecasts);
 tempInput.addEventListener('input', updateForecasts);
@@ -234,7 +239,6 @@ function updateModel2() {
   renderScenarios();
 }
 
-// Сценарии «что если»
 function renderScenarios() {
   const { rooms, days, fix, v } = getM2Params();
   const prices = [4500, 5000, 5200, 5500, 6000];

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Анализ загрузки мини-гостиницы — 4 метода</title>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -96,14 +96,17 @@
 
     <h3>Прогноз загрузки по цене</h3>
     <div class="calc">
-      <label>Цена номера, руб.: <input type="number" id="priceInput" value="5200" step="50"></label>
+      <label>Цена номера, руб.: <input type="number" id="priceInput" value="5200" step="50" min="4187" max="6114"></label>
       <div class="result">Прогноз загрузки: <b id="priceForecast">—</b> %</div>
     </div>
+    <p class="note">Внимание: положительная связь Y–X1 отражает <b>сезонность</b> (летом и цена, и загрузка выше), а не прямую зависимость «выше цена → выше спрос». Модель применима в диапазоне фактических данных: цена 4 187–6 114 руб.; за пределами — экстраполяция, прогноз ограничен 0–100%.</p>
+
     <h3>Прогноз загрузки по температуре</h3>
     <div class="calc">
-      <label>Температура, °C: <input type="number" id="tempInput" value="15" step="1"></label>
+      <label>Температура, °C: <input type="number" id="tempInput" value="15" step="1" min="-7.4" max="22.1"></label>
       <div class="result">Прогноз загрузки: <b id="tempForecast">—</b> %</div>
     </div>
+    <p class="note">Модель применима в диапазоне фактических данных: температура −7,4…22,1 °C.</p>
 
     <h3>Диаграмма Y–X1 с линией тренда</h3>
     <canvas id="regChartX1"></canvas>
@@ -157,6 +160,7 @@
     <ul>
       <li>Средняя загрузка — 58,67%, CV = 15,6% — совокупность однородна.</li>
       <li>Связь загрузки с ценой сильная прямая (r = 0,9505), с температурой — сильная (r = 0,917); X1 и X2 мультиколлинеарны (r = 0,82), поэтому итоговая модель — парная Y–X1.</li>
+      <li>Положительная связь Y–X1 объясняется сезонностью (цена и загрузка растут вместе летом), а не эффектом спроса.</li>
       <li>Парная регрессия Y = −39,47 + 0,0192·X1 объясняет 90,3% вариации загрузки (R² = 0,9034).</li>
       <li>Экономическая модель: при цене 5200 руб. точка безубыточности по загрузке — 50,95%; по цене при средней загрузке — 4692 руб.</li>
       <li>Имитация (1000 итераций, цена 5200): средняя прибыль ≈ 172 765 руб./мес, вероятность убытка ≈ 21,7%.</li>
@@ -169,7 +173,7 @@
   Проект по дисциплине «Математические методы анализа данных» · Московский Политех · 2026<br>
   Автор: Смирнов Андрей Сергеевич, группа 241-326
 </footer>
-<script src="js/data.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
