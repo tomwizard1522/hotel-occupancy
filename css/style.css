@@ -1,0 +1,65 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f4f6fa; color: #1a2233;
+}
+header {
+  background: linear-gradient(135deg, #1f3a68, #2e5aa8);
+  color: #fff; padding: 28px 24px 20px;
+}
+header h1 { margin: 0 0 6px; font-size: 26px; }
+header .sub { margin: 0; opacity: .85; font-size: 14px; }
+nav#tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 12px 24px; background: #fff; border-bottom: 1px solid #dde3ee;
+  position: sticky; top: 0; z-index: 10;
+}
+.tab {
+  border: 1px solid #cfd8e8; background: #fff; color: #1f3a68;
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+.tab:hover { background: #eef3fb; }
+.tab.active { background: #1f3a68; color: #fff; border-color: #1f3a68; }
+main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+.panel { display: none; }
+.panel.active { display: block; }
+h2 { margin-top: 0; color: #1f3a68; }
+h3 { color: #2e5aa8; margin: 24px 0 10px; }
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px; margin: 16px 0;
+}
+.card {
+  background: #fff; border: 1px solid #dde3ee; border-radius: 12px;
+  padding: 16px; text-align: center;
+}
+.card .big { font-size: 22px; font-weight: 700; color: #1f3a68; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+table.stat {
+  border-collapse: collapse; width: 100%; background: #fff;
+  border: 1px solid #dde3ee; border-radius: 10px; overflow: hidden;
+  font-size: 14px; margin-bottom: 16px;
+}
+table.stat th, table.stat td {
+  border-bottom: 1px solid #eef1f7; padding: 8px 10px; text-align: right;
+}
+table.stat th:first-child, table.stat td:first-child { text-align: left; }
+table.stat th { background: #f0f4fb; color: #1f3a68; font-weight: 600; }
+.calc {
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  background: #fff; border: 1px solid #dde3ee; border-radius: 10px;
+  padding: 14px; margin: 12px 0;
+}
+.calc label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.calc input {
+  padding: 6px 8px; border: 1px solid #cfd8e8; border-radius: 6px; width: 110px;
+}
+.calc button {
+  padding: 8px 16px; border: none; border-radius: 8px;
+  background: #1f3a68; color: #fff; cursor: pointer;
+}
+.calc button:hover { background: #2e5aa8; }
+.result { font-size: 15px; }
+canvas { background: #fff; border: 1px solid #dde3ee; border-radius: 10px; padding: 10px; margin-bottom: 20px; max-height: 420px; }
+footer { text-align: center; padding: 20px; color: #7a869e; font-size: 13px; }

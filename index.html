@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анализ загрузки мини-гостиницы — 4 метода</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Анализ загрузки мини-гостиницы</h1>
+  <p class="sub">Статистический и имитационный анализ: 4 метода (A–D) + две модели</p>
+</header>
+
+<nav id="tabs">
+  <button class="tab active" data-tab="home">Главная</button>
+  <button class="tab" data-tab="methodA">Метод A</button>
+  <button class="tab" data-tab="methodB">Метод B</button>
+  <button class="tab" data-tab="model1">Модель 1 (регрессия)</button>
+  <button class="tab" data-tab="model2">Модель 2 (прибыль)</button>
+  <button class="tab" data-tab="methodD">Метод D (имитация)</button>
+  <button class="tab" data-tab="conclusions">Выводы</button>
+</nav>
+
+<main>
+  <section id="home" class="panel active">
+    <h2>О проекте</h2>
+    <p>Объект исследования — мини-гостиница на 20 номеров (Москва/Подмосковье), 48 помесячных наблюдений за 2022–2025 гг. Результативный показатель <b>Y</b> — коэффициент загрузки, %. Факторы: <b>X1</b> — средняя цена номера за ночь (руб.), <b>X2</b> — среднемесячная температура (°C).</p>
+    <div class="cards">
+      <div class="card"><div class="big">58,67%</div><div>средняя загрузка</div></div>
+      <div class="card"><div class="big">5 115 ₽</div><div>средняя цена номера</div></div>
+      <div class="card"><div class="big">0,9505</div><div>r(Y, X1)</div></div>
+      <div class="card"><div class="big">R² = 0,9034</div><div>парная регрессия Y–X1</div></div>
+    </div>
+    <h3>Четыре метода</h3>
+    <ul>
+      <li><b>A</b> — описательная статистика (средние, разброс, сезонность, гистограмма Y).</li>
+      <li><b>B</b> — корреляционный анализ (матрица Пирсона, t-критерий).</li>
+      <li><b>C</b> — регрессионный анализ (парные и множественная модели, R², F, прогноз).</li>
+      <li><b>D</b> — имитационное моделирование (Монте-Карло по прибыли).</li>
+    </ul>
+    <h3>Две модели</h3>
+    <ul>
+      <li><b>Модель 1</b> — эконометрическая: Y = −39,47 + 0,0192·X1.</li>
+      <li><b>Модель 2</b> — экономическая: прибыль и точка безубыточности.</li>
+    </ul>
+  </section>
+
+  <section id="methodA" class="panel">
+    <h2>Метод A — описательная статистика</h2>
+    <div class="grid2">
+      <div><h3>Y — загрузка, %</h3><table class="stat" id="statY"></table></div>
+      <div><h3>X1 — цена, руб.</h3><table class="stat" id="statX1"></table></div>
+    </div>
+    <h3>Средняя загрузка по сезонам</h3>
+    <canvas id="chartSeason"></canvas>
+    <h3>Распределение загрузки (интервальный ряд, формула Стерджеса)</h3>
+    <canvas id="chartHistY"></canvas>
+  </section>
+
+  <section id="methodB" class="panel">
+    <h2>Метод B — корреляционный анализ</h2>
+    <h3>Матрица корреляции (Пирсон)</h3>
+    <table class="stat" id="corrMatrix"></table>
+    <h3>Проверка значимости</h3>
+    <table class="stat" id="corrSign"></table>
+    <div class="grid2">
+      <div><h3>Y – X1 (цена)</h3><canvas id="scatterYX1"></canvas></div>
+      <div><h3>Y – X2 (температура)</h3><canvas id="scatterYX2"></canvas></div>
+    </div>
+  </section>
+
+  <section id="model1" class="panel">
+    <h2>Модель 1 — эконометрическая (регрессия)</h2>
+    <table class="stat" id="regTable"></table>
+    <h3>Прогноз загрузки по цене</h3>
+    <div class="calc">
+      <label>Цена номера, руб.: <input type="number" id="priceInput" value="5200" step="50"></label>
+      <div class="result">Прогноз загрузки: <b id="priceForecast">—</b> %</div>
+    </div>
+    <h3>Прогноз загрузки по температуре</h3>
+    <div class="calc">
+      <label>Температура, °C: <input type="number" id="tempInput" value="15" step="1"></label>
+      <div class="result">Прогноз загрузки: <b id="tempForecast">—</b> %</div>
+    </div>
+    <h3>Диаграмма Y–X1 с линией тренда</h3>
+    <canvas id="regChartX1"></canvas>
+  </section>
+
+  <section id="model2" class="panel">
+    <h2>Модель 2 — экономическая (прибыль и безубыточность)</h2>
+    <div class="calc">
+      <label>Цена номера, руб.: <input type="number" id="m2price" value="5200" step="50"></label>
+      <label>Загрузка, %: <input type="number" id="m2load" value="58.67" step="0.5"></label>
+      <label>Номеров: <input type="number" id="m2rooms" value="20"></label>
+      <label>Дней: <input type="number" id="m2days" value="30"></label>
+      <label>Постоянные расходы, руб.: <input type="number" id="m2fix" value="1180000" step="10000"></label>
+      <label>Переменные на номеро-ночь, руб.: <input type="number" id="m2var" value="1340" step="10"></label>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="big" id="m2rev">—</div><div>Выручка</div></div>
+      <div class="card"><div class="big" id="m2cost">—</div><div>Расходы</div></div>
+      <div class="card"><div class="big" id="m2profit">—</div><div>Прибыль</div></div>
+      <div class="card"><div class="big" id="m2be">—</div><div>Точка безубыточности по загрузке</div></div>
+    </div>
+    <h3>Прибыль в зависимости от загрузки (цена 5200)</h3>
+    <canvas id="chartProfitLoad"></canvas>
+  </section>
+
+  <section id="methodD" class="panel">
+    <h2>Метод D — имитационное моделирование (Монте-Карло)</h2>
+    <div class="calc">
+      <label>Цена номера, руб.: <input type="number" id="simPrice" value="5200" step="50"></label>
+      <label>Число итераций: <input type="number" id="simN" value="1000" step="500"></label>
+      <button id="simRun">Запустить имитацию</button>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="big" id="simMean">—</div><div>Средняя прибыль</div></div>
+      <div class="card"><div class="big" id="simStd">—</div><div>Ст. отклонение</div></div>
+      <div class="card"><div class="big" id="simP">—</div><div>Вероятность убытка</div></div>
+      <div class="card"><div class="big" id="simQ5">—</div><div>5%-й квантиль</div></div>
+    </div>
+    <h3>Распределение прибыли (гистограмма)</h3>
+    <canvas id="simHist"></canvas>
+  </section>
+
+  <section id="conclusions" class="panel">
+    <h2>Выводы</h2>
+    <ul>
+      <li>Средняя загрузка — 58,67%, CV = 15,6% — совокупность однородна.</li>
+      <li>Связь загрузки с ценой сильная прямая (r = 0,9505), с температурой — сильная (r = 0,917); X1 и X2 мультиколлинеарны (r = 0,82), поэтому итоговая модель — парная Y–X1.</li>
+      <li>Парная регрессия Y = −39,47 + 0,0192·X1 объясняет 90,3% вариации загрузки (R² = 0,9034).</li>
+      <li>Экономическая модель: при цене 5200 руб. точка безубыточности по загрузке — 50,95%; по цене при средней загрузке — 4692 руб.</li>
+      <li>Имитация (1000 итераций, цена 5200): средняя прибыль ≈ 172 765 руб./мес, вероятность убытка ≈ 21,7%.</li>
+      <li>Рекомендация: цена 5500–6000 руб. даёт прибыль 284–460 тыс. руб./мес при средней загрузке и снижает риск убытка.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Проект по дисциплине «Математические методы анализа данных» · Московский Политех · 2026<br>
+  Автор: Смирнов Андрей Сергеевич, группа 241-326
+</footer>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
